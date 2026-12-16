@@ -1,0 +1,9 @@
+# powertune: lets members of the @SUDO_GROUP@ group switch power modes without
+# a password (used by powertune-tui's simple view and by scripts/keybinds).
+# Only these exact commands are allowed; everything else still needs a password.
+Cmnd_Alias POWERTUNE_MODES = @PREFIX@/bin/powertune preset 1, \
+                             @PREFIX@/bin/powertune preset 2, \
+                             @PREFIX@/bin/powertune preset 3, \
+                             @PREFIX@/bin/powertune preset 4, \
+                             @PREFIX@/bin/powertune restore
+%@SUDO_GROUP@ ALL=(root) NOPASSWD: POWERTUNE_MODES

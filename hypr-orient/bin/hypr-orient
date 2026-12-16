@@ -1,0 +1,47 @@
+#!/usr/bin/env lua
+-- hypr-orient: switch Hyprland monitors between Landscape and Landscape Flipped.
+-- Modules live in ~/.local/share/hypr-orient/lib (installed) or ../lib (source tree).
+
+local self_path = arg and arg[0] or "hypr-orient"
+
+local function dirname(p)
+    return p:match("^(.*)/[^/]*$") or "."
+end
+
+local function resolve(p)
+    -- Resolve symlinks so the source-tree layout works when linked into PATH.
+    local h = io.popen("readlink -f " .. "'" .. p:gsub("'", "'\\''") .. "' 2>/dev/null")
+    if h then
+        local r = (h:read("l") or "")
+        h:close()
+        if r ~= "" then return r end
+    end
+    return p
+end
+
+self_path = resolve(self_path)
+
+local home = os.getenv("HOME") or ""
+local data_home = os.getenv("XDG_DATA_HOME")
+if not data_home or data_home == "" then data_home = home .. "/.local/share" end
+
+local candidates = {
+    dirname(self_path) .. "/../lib",
+    data_home .. "/hypr-orient/lib",
+}
+for idx = #candidates, 1, -1 do
+    local dir = candidates[idx]
+    local f = io.open(dir .. "/hypr_orient/cli.lua", "r")
+    if f then
+        f:close()
+        package.path = dir .. "/?.lua;" .. package.path
+    end
+end
+
+local ok, cli = pcall(require, "hypr_orient.cli")
+if not ok then
+    io.stderr:write("hypr-orient: installation is incomplete (", tostring(cli), ")\n")
+    os.exit(1)
+end
+
+os.exit(cli.main(arg, self_path), true)

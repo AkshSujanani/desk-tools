@@ -1,0 +1,30 @@
+[Unit]
+Description=powertune - switch laptop to a battery-saving profile when unplugged
+After=systemd-udevd.service
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/powertune
+ExecStart=@PREFIX@/bin/powertune daemon $POWERTUNE_OPTS
+# Always return settings to normal when the service stops, even after a crash.
+ExecStopPost=@PREFIX@/bin/powertune restore
+Restart=on-failure
+RestartSec=5s
+
+# Sandboxing & hardening
+ProtectHome=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+NoNewPrivileges=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_NETLINK AF_UNIX
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_NET_ADMIN CAP_DAC_OVERRIDE
+
+[Install]
+WantedBy=multi-user.target

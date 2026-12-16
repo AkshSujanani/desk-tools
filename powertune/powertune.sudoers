@@ -1,0 +1,9 @@
+# powertune: lets members of the sudo group switch power modes without
+# a password (used by powertune-tui's simple view and by scripts/keybinds).
+# Only these exact commands are allowed; everything else still needs a password.
+Cmnd_Alias POWERTUNE_MODES = /usr/local/bin/powertune preset 1, \
+                             /usr/local/bin/powertune preset 2, \
+                             /usr/local/bin/powertune preset 3, \
+                             /usr/local/bin/powertune preset 4, \
+                             /usr/local/bin/powertune restore
+%sudo ALL=(root) NOPASSWD: POWERTUNE_MODES
